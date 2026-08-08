@@ -42,7 +42,11 @@
 #include <string.h>
 
 #define __STDC_LIMIT_MACROS
+#if defined(CSMITH_MS_C_DOS)
+#include "CSMRT.H"
+#else
 #include "random_inc.h"
+#endif
 
 static uint32_t crc32_tab[256];
 static uint32_t crc32_context = 0xFFFFFFFFUL;

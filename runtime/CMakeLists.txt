@@ -101,6 +101,9 @@ add_custom_target(
   )
 
 install(FILES
+  CSMRT.H
+  MSCPLAT.H
+  MSSTDINT.H
   csmith.h
   csmith_minimal.h
   custom_limits.h
