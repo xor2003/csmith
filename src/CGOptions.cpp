@@ -215,21 +215,21 @@ void CGOptions::set_default_builtin_kinds() {
 void CGOptions::set_default_settings(void) {
   set_platform_specific_options();
   compute_hash(true);
-  max_funcs(CGOPTIONS_DEFAULT_MAX_SPLIT_FILES);
-  max_funcs(CGOPTIONS_DEFAULT_MAX_FUNCS);
-  max_params(CGOPTIONS_DEFAULT_MAX_PARAMS);
-  max_block_size(CGOPTIONS_DEFAULT_MAX_BLOCK_SIZE);
-  max_blk_depth(CGOPTIONS_DEFAULT_MAX_BLOCK_DEPTH);
-  max_expr_depth(CGOPTIONS_DEFAULT_MAX_EXPR_DEPTH);
+  max_funcs(3);
+  max_params(3);
+  max_block_size(2);
+  max_blk_depth(2);
+  // The 5.1 front-end has a small expression-tree capacity and otherwise
+  // aborts with C1035 before optimization begins.
+  max_expr_depth(4);
   max_struct_fields(CGOPTIONS_DEFAULT_MAX_STRUCT_FIELDS);
   max_union_fields(CGOPTIONS_DEFAULT_MAX_UNION_FIELDS);
   max_nested_struct_level(CGOPTIONS_DEFAULT_MAX_NESTED_STRUCT_LEVEL);
   fixed_struct_fields(false);
   expand_struct(false);
-  max_array_dimensions(CGOPTIONS_DEFAULT_MAX_ARRAY_DIMENSIONS);
-  max_array_length_per_dimension(
-      CGOPTIONS_DEFAULT_MAX_ARRAY_LENGTH_PER_DIMENSION);
-  max_array_length(CGOPTIONS_DEFAULT_MAX_ARRAY_LENGTH);
+  max_array_dimensions(2);
+  max_array_length_per_dimension(6);
+  max_array_length(64);
   max_exhaustive_depth(CGOPTIONS_DEFAULT_MAX_EXHAUSTIVE_DEPTH);
   max_indirect_level(CGOPTIONS_DEFAULT_MAX_INDIRECT_LEVEL);
   output_file(CGOPTIONS_DEFAULT_OUTPUT_FILE);
@@ -248,19 +248,21 @@ void CGOptions::set_default_settings(void) {
   func1_max_params(CGOPTIONS_DEFAULT_FUNC1_MAX_PARAMS);
   klee(false);
   crest(false);
-  ccomp(false);
+  // Select C89-era compatibility restrictions required by Microsoft C 5.1,
+  // including the prohibition on union bit-fields.
+  ccomp(true);
   coverage_test(false);
   coverage_test_size(CGOPTIONS_DEFAULT_COVERAGE_TEST_SIZE);
-  packed_struct(true);
+  packed_struct(false);
   bitfields(true);
   prefix_name(false);
   sequence_name_prefix(false);
   compatible_check(false);
   compound_assignment(true);
-  math64(true);
+  math64(false);
   inline_function(false);
   math_notmp(false);
-  longlong(true);
+  longlong(false);
   int8(true);
   uint8(true);
   enable_float(false);
@@ -268,7 +270,9 @@ void CGOptions::set_default_settings(void) {
   pointers(true);
   arrays(true);
   strict_const_arrays(false);
-  jumps(true);
+  // Backward generated gotos can bypass Csmith's bounded-loop progression and
+  // produce non-terminating DOS test cases. Structured control flow remains.
+  jumps(false);
   return_structs(true);
   arg_structs(true);
   return_unions(true);
@@ -281,7 +285,7 @@ void CGOptions::set_default_settings(void) {
   dangling_global_ptrs(true);
   divs(true);
   muls(true);
-  accept_argc(true);
+  accept_argc(false);
   stop_by_stmt(-1);
   step_hash_by_stmt(false);
   const_as_condition(false);
@@ -340,8 +344,9 @@ void CGOptions::set_platform_specific_options(void) {
   const char *ptr_str = "pointer size = ";
   ifstream conf(PLATFORM_CONFIG_FILE);
   if (conf.fail()) {
-    int_size(sizeof(int));
-    pointer_size(sizeof(int *));
+    // This fork targets 16-bit Microsoft C in the small memory model.
+    int_size(2);
+    pointer_size(2);
     conf.close();
   } else {
     while (!conf.eof()) {

@@ -495,7 +495,8 @@ Variable *VariableSelector::create_and_initialize(
   const Expression *init = nullptr;
   Variable *var = nullptr;
 
-  if (rnd_flipcoin(NewArrayVariableProb())) {
+  // MS C 5.1 accepts aggregate array initializers only at file scope.
+  if (blk == nullptr && rnd_flipcoin(NewArrayVariableProb())) {
     if (CGOptions::strict_const_arrays()) {
       init = Constant::make_random(t);
     } else {
@@ -893,9 +894,9 @@ Variable *VariableSelector::GenerateNewParentLocal(Block &block,
                                                    const CVQualifiers *qfer) {
   ERROR_GUARD(nullptr);
   assert(t);
-  // if this is for a struct/union with volatile field(s), create a global
-  // variable instead
-  if (t->is_aggregate() && t->is_volatile_struct_union()) {
+  // Microsoft C 5.1 cannot initialize automatic structs, unions, or arrays.
+  // Preserve aggregate coverage in static storage instead.
+  if (t->is_aggregate()) {
     return GenerateNewGlobal(access, cg_context, t, qfer);
   }
   // if there are "goto" in block (and sub-blocks), find the jump source
@@ -1312,7 +1313,10 @@ ArrayVariable *VariableSelector::create_array_and_itemize(
  */
 ArrayVariable *
 VariableSelector::create_random_array(const CGContext &cg_context) {
-  const bool as_global = CGOptions::global_variables() && rnd_flipcoin(25);
+  // Microsoft C 5.1 cannot initialize automatic arrays. Keep array coverage,
+  // but place generated arrays in static storage where aggregate initializers
+  // are accepted.
+  const bool as_global = true;
   ERROR_GUARD(nullptr);
   string name;
   Block *blk = 0;

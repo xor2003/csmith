@@ -66,6 +66,34 @@ to apply timeout to their executions.
 Use `csmith -h` or `csmith -hh` to see lists of command line options that you
 can pass to Csmith and customize the random generation.
 
+## 16-bit Microsoft C / DOS fork
+
+This fork is intentionally configured for Microsoft C 5.1 targeting real-mode
+DOS in the small memory model. It is not required to preserve the upstream
+host-C defaults.
+
+The default generator contract is:
+
+* 16-bit `int` and near pointers;
+* 32-bit `long` used for `int32_t`/`uint32_t`;
+* no `long long`, 64-bit safe math, `inline`, or packed structures;
+* K&R-compatible `main()` and a DOS-safe checksum runtime;
+* bounded functions, blocks, arrays, and pointer depth for conventional memory.
+
+Build and run the local Microsoft C 5.1 regression (paths may be overridden):
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+python3 scripts/test_msc_dos.py --seeds 1,2,3
+```
+
+The regression generates each seed, compiles and links it with Microsoft C
+5.1 using both `/Od` and `/Ox`, executes both DOS binaries with KvikDOS, and
+requires equal well-formed checksums. A normal host compiler is deliberately
+not used as a checksum oracle: its 32-bit `int` data model is not equivalent to
+16-bit Microsoft C.
+
 Here is a slightly outdated but still relevant document about
 [using Csmith for compiler testing](http://embed.cs.utah.edu/csmith/using.html).
 
@@ -95,5 +123,3 @@ to report bugs or suggestions.
 
 We have a mailing list for discussing Csmith.
 Please visit [here](http://www.flux.utah.edu/mailman/listinfo/csmith-dev) to subscribe.
-
-

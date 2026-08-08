@@ -70,7 +70,7 @@ eSimpleType SafeOpFlags::flags_to_type(bool sign, SafeOpSize size) {
     case SafeOpSize::sInt16:
       return eSimpleType::eShort;
     case SafeOpSize::sInt32:
-      return eSimpleType::eInt;
+      return eSimpleType::eLong;
     case SafeOpSize::sInt64:
       return eSimpleType::eLongLong;
     case SafeOpSize::sFloat:
@@ -86,7 +86,7 @@ eSimpleType SafeOpFlags::flags_to_type(bool sign, SafeOpSize size) {
     case SafeOpSize::sInt16:
       return eSimpleType::eUShort;
     case SafeOpSize::sInt32:
-      return eSimpleType::eUInt;
+      return eSimpleType::eULong;
     case SafeOpSize::sInt64:
       return eSimpleType::eULongLong;
     default:
@@ -285,57 +285,62 @@ std::string SafeOpFlags::safe_float_func_string(eBinaryOps op) const {
 std::string SafeOpFlags::to_string(eBinaryOps op) const {
   if (op_size_ == SafeOpSize::sFloat)
     return safe_float_func_string(op);
-  string s;
+  string s = "safe_";
   switch (op) {
   case eBinaryOps::eAdd:
-    s = "safe_add_";
+    s += "a";
     break;
   case eBinaryOps::eSub:
-    s = "safe_sub_";
+    s += "s";
     break;
   case eBinaryOps::eMul:
-    s = "safe_mul_";
+    s += "m";
     break;
   case eBinaryOps::eMod:
-    s = "safe_mod_";
+    s += "o";
     break;
   case eBinaryOps::eDiv:
-    s = "safe_div_";
+    s += "d";
     break;
   case eBinaryOps::eLShift:
-    s = "safe_lshift_";
+    s += "l";
     break;
   case eBinaryOps::eRShift:
-    s = "safe_rshift_";
+    s += "r";
     break;
   default:
     break;
   }
-  ostringstream oss;
-  OutputFuncOrMacro(oss);
-  OutputSize(oss);
-  OutputOp1(oss);
-  (op == eBinaryOps::eLShift || op == eBinaryOps::eRShift) ? OutputOp2(oss) : OutputOp1(oss);
-  s += oss.str();
+  switch (op_size_) {
+  case SafeOpSize::sInt8: s += "8"; break;
+  case SafeOpSize::sInt16: s += "16"; break;
+  case SafeOpSize::sInt32: s += "32"; break;
+  default: assert(!"unsupported Microsoft C safe-operation size");
+  }
+  s += op1_ ? "s" : "u";
+  s += (op == eBinaryOps::eLShift || op == eBinaryOps::eRShift)
+           ? (op2_ ? "s" : "u")
+           : (op1_ ? "s" : "u");
   return s;
 }
 
 /* find the safe math function/macro name */
 std::string SafeOpFlags::to_string(eUnaryOps op) const {
   assert((op_size_ != SafeOpSize::sFloat) && "No safe unary function on floating point!");
-  string s;
+  string s = "safe_n";
   switch (op) {
   case eUnaryOps::eMinus:
-    s = "safe_unary_minus_";
     break;
   default:
     break;
   }
-  ostringstream oss;
-  OutputFuncOrMacro(oss);
-  OutputSize(oss);
-  OutputOp1(oss);
-  s += oss.str();
+  switch (op_size_) {
+  case SafeOpSize::sInt8: s += "8"; break;
+  case SafeOpSize::sInt16: s += "16"; break;
+  case SafeOpSize::sInt32: s += "32"; break;
+  default: assert(!"unsupported Microsoft C safe-operation size");
+  }
+  s += op1_ ? "s" : "u";
   return s;
 }
 

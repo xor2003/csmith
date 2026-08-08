@@ -269,6 +269,8 @@ void OutputMgr::OutputHeader(int argc, char *argv[], unsigned long seed) {
     out << "#define NO_LONGLONG" << std::endl;
     out << endl;
   }
+  out << "#define CSMITH_MS_C_DOS" << std::endl;
+  out << endl;
   if (CGOptions::enable_float()) {
     out << "#include <float.h>\n";
     out << "#include <math.h>\n";

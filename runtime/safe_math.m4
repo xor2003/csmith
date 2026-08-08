@@ -42,7 +42,7 @@ define(`maxshift',`ifelse($1,int64_t,64,32)')
 define(`safe_signed_math',`
 
 STATIC $1
-FUNC_NAME(unary_minus_func_$1_s)($1 si LOG_INDEX)
+FUNC_NAME(n$4s)($1 si LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -56,7 +56,7 @@ FUNC_NAME(unary_minus_func_$1_s)($1 si LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(add_func_$1_s_s)($1 si1, $1 si2 LOG_INDEX)
+FUNC_NAME(a$4ss)($1 si1, $1 si2 LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -70,7 +70,7 @@ FUNC_NAME(add_func_$1_s_s)($1 si1, $1 si2 LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(sub_func_$1_s_s)($1 si1, $1 si2 LOG_INDEX)
+FUNC_NAME(s$4ss)($1 si1, $1 si2 LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -84,7 +84,7 @@ FUNC_NAME(sub_func_$1_s_s)($1 si1, $1 si2 LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(mul_func_$1_s_s)($1 si1, $1 si2 LOG_INDEX)
+FUNC_NAME(m$4ss)($1 si1, $1 si2 LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -98,7 +98,7 @@ FUNC_NAME(mul_func_$1_s_s)($1 si1, $1 si2 LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(mod_func_$1_s_s)($1 si1, $1 si2 LOG_INDEX)
+FUNC_NAME(o$4ss)($1 si1, $1 si2 LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -110,7 +110,7 @@ FUNC_NAME(mod_func_$1_s_s)($1 si1, $1 si2 LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(div_func_$1_s_s)($1 si1, $1 si2 LOG_INDEX)
+FUNC_NAME(d$4ss)($1 si1, $1 si2 LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -122,7 +122,7 @@ FUNC_NAME(div_func_$1_s_s)($1 si1, $1 si2 LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(lshift_func_$1_s_s)($1 left, int right LOG_INDEX)
+FUNC_NAME(l$4ss)($1 left, int right LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -134,7 +134,7 @@ FUNC_NAME(lshift_func_$1_s_s)($1 left, int right LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(lshift_func_$1_s_u)($1 left, unsigned int right LOG_INDEX)
+FUNC_NAME(l$4su)($1 left, unsigned int right LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -146,7 +146,7 @@ FUNC_NAME(lshift_func_$1_s_u)($1 left, unsigned int right LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(rshift_func_$1_s_s)($1 left, int right LOG_INDEX)
+FUNC_NAME(r$4ss)($1 left, int right LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -158,7 +158,7 @@ FUNC_NAME(rshift_func_$1_s_s)($1 left, int right LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(rshift_func_$1_s_u)($1 left, unsigned int right LOG_INDEX)
+FUNC_NAME(r$4su)($1 left, unsigned int right LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -170,45 +170,45 @@ FUNC_NAME(rshift_func_$1_s_u)($1 left, unsigned int right LOG_INDEX)
 }
 ')
 
-safe_signed_math(int8_t,INT8_MIN,INT8_MAX)
-safe_signed_math(int16_t,INT16_MIN,INT16_MAX)
-safe_signed_math(int32_t,INT32_MIN,INT32_MAX)
+safe_signed_math(int8_t,INT8_MIN,INT8_MAX,8)
+safe_signed_math(int16_t,INT16_MIN,INT16_MAX,16)
+safe_signed_math(int32_t,INT32_MIN,INT32_MAX,32)
 #ifndef NO_LONGLONG
-safe_signed_math(int64_t,INT64_MIN,INT64_MAX)
+safe_signed_math(int64_t,INT64_MIN,INT64_MAX,64)
 #endif
 
 define(`safe_unsigned_math',`
 
 STATIC $1
-FUNC_NAME(unary_minus_func_$1_u)($1 ui LOG_INDEX)
+FUNC_NAME(n$3u)($1 ui LOG_INDEX)
 {
   LOG_EXEC
   return -ui;
 }
 
 STATIC $1
-FUNC_NAME(add_func_$1_u_u)($1 ui1, $1 ui2 LOG_INDEX)
+FUNC_NAME(a$3uu)($1 ui1, $1 ui2 LOG_INDEX)
 {
   LOG_EXEC
   return ui1 + ui2;
 }
 
 STATIC $1
-FUNC_NAME(sub_func_$1_u_u)($1 ui1, $1 ui2 LOG_INDEX)
+FUNC_NAME(s$3uu)($1 ui1, $1 ui2 LOG_INDEX)
 {
   LOG_EXEC
   return ui1 - ui2;
 }
 
 STATIC $1
-FUNC_NAME(mul_func_$1_u_u)($1 ui1, $1 ui2 LOG_INDEX)
+FUNC_NAME(m$3uu)($1 ui1, $1 ui2 LOG_INDEX)
 {
   LOG_EXEC
   return ((promote2($1))ui1) * ((promote2($1))ui2);
 }
 
 STATIC $1
-FUNC_NAME(mod_func_$1_u_u)($1 ui1, $1 ui2 LOG_INDEX)
+FUNC_NAME(o$3uu)($1 ui1, $1 ui2 LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -220,7 +220,7 @@ FUNC_NAME(mod_func_$1_u_u)($1 ui1, $1 ui2 LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(div_func_$1_u_u)($1 ui1, $1 ui2 LOG_INDEX)
+FUNC_NAME(d$3uu)($1 ui1, $1 ui2 LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -232,7 +232,7 @@ FUNC_NAME(div_func_$1_u_u)($1 ui1, $1 ui2 LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(lshift_func_$1_u_s)($1 left, int right LOG_INDEX)
+FUNC_NAME(l$3us)($1 left, int right LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -244,7 +244,7 @@ FUNC_NAME(lshift_func_$1_u_s)($1 left, int right LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(lshift_func_$1_u_u)($1 left, unsigned int right LOG_INDEX)
+FUNC_NAME(l$3uu)($1 left, unsigned int right LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -256,7 +256,7 @@ FUNC_NAME(lshift_func_$1_u_u)($1 left, unsigned int right LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(rshift_func_$1_u_s)($1 left, int right LOG_INDEX)
+FUNC_NAME(r$3us)($1 left, int right LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -268,7 +268,7 @@ FUNC_NAME(rshift_func_$1_u_s)($1 left, int right LOG_INDEX)
 }
 
 STATIC $1
-FUNC_NAME(rshift_func_$1_u_u)($1 left, unsigned int right LOG_INDEX)
+FUNC_NAME(r$3uu)($1 left, unsigned int right LOG_INDEX)
 {
   LOG_EXEC
   return 
@@ -280,13 +280,14 @@ FUNC_NAME(rshift_func_$1_u_u)($1 left, unsigned int right LOG_INDEX)
 }
 ')
 
-safe_unsigned_math(uint8_t,UINT8_MAX)
-safe_unsigned_math(uint16_t,UINT16_MAX)
-safe_unsigned_math(uint32_t,UINT32_MAX)
+safe_unsigned_math(uint8_t,UINT8_MAX,8)
+safe_unsigned_math(uint16_t,UINT16_MAX,16)
+safe_unsigned_math(uint32_t,UINT32_MAX,32)
 #ifndef NO_LONGLONG
-safe_unsigned_math(uint64_t,UINT64_MAX)
+safe_unsigned_math(uint64_t,UINT64_MAX,64)
 #endif
 
+#ifndef CSMITH_MS_C_DOS
 dnl safe floating point computation, based on Pascal's suggestion
 dnl Non-C99 compliant compilers (e.g. MS VC) may not have hexadecimal floats notation.
 dnl For those use ldexp and ldexpf calls instead.
@@ -376,6 +377,8 @@ FUNC_NAME(convert_func_$1_to_$2)($1 sf1 LOG_INDEX)
 ')
 
 safe_float_conversion(float, int32_t, INT32_MIN, INT32_MAX)
+
+#endif
 
 
 #endif

@@ -111,13 +111,11 @@ static string GenerateRandomCharConstant(void) {
 // --------------------------------------------------------------
 static string GenerateRandomIntConstant(void) {
   string val;
-  // Int constant - Max 8 Hex digits on 32-bit platforms
+  // Microsoft C's int is 16 bits.
   if (CGOptions::binary_constant() && rnd_flipcoin(BinaryConstProb())) {
-    val = string("0b") + HexToBinary(RandomHexDigits(8));
-  } else if (CGOptions::ccomp() || !CGOptions::longlong())
-    val = "0x" + RandomHexDigits(8);
-  else
-    val = "0x" + RandomHexDigits(8) + "L";
+    val = string("0b") + HexToBinary(RandomHexDigits(4));
+  } else
+    val = "0x" + RandomHexDigits(4);
 
   return val;
 }
@@ -152,9 +150,7 @@ static string GenerateRandomLongConstant(void) {
   // Long constant - Max 8 Hex digits on 32-bit platforms
   if (CGOptions::binary_constant() && rnd_flipcoin(BinaryConstProb())) {
     val = string("0b") + HexToBinary(RandomHexDigits(8));
-  } else if (!CGOptions::longlong())
-    val = "0x" + RandomHexDigits(8);
-  else
+  } else
     val = "0x" + RandomHexDigits(8) + "L";
   return val;
 }
@@ -332,12 +328,12 @@ static string GenerateRandomConstant(const Type *type) {
         oss << (unsigned short)num;
         break;
       case eSimpleType::eUInt:
-        oss << (unsigned int)num;
+        oss << (unsigned short)num;
         break;
       case eSimpleType::eULong:
       case eSimpleType::eULongLong:
         if (!CGOptions::longlong()) {
-          oss << (unsigned int)num;
+          oss << "0x" << hex << uppercase << (unsigned int)num;
         } else {
           oss << ((type->simple_type == eSimpleType::eULong) ? (unsigned long)num
                                                 : (unsigned INT64)num);
@@ -350,14 +346,14 @@ static string GenerateRandomConstant(const Type *type) {
         oss << num;
         break;
       }
-      if (type->simple_type == eSimpleType::eFloat) {
+      if (type->simple_type == eSimpleType::eFloat)
         v = oss.str();
-      } else {
-        if (CGOptions::ccomp() || !CGOptions::longlong())
-          v = oss.str() + (type->is_signed() ? "" : "U");
-        else
-          v = oss.str() + (type->is_signed() ? "L" : "UL");
-      }
+      else if (st == eSimpleType::eLong)
+        v = oss.str() + "L";
+      else if (st == eSimpleType::eULong)
+        v = oss.str() + "UL";
+      else
+        v = oss.str() + (type->is_signed() ? "" : "U");
     } else {
       switch (st) {
       case eSimpleType::eVoid:
@@ -382,13 +378,14 @@ static string GenerateRandomConstant(const Type *type) {
         v = GenerateRandomCharConstant();
         break;
       case eSimpleType::eUInt:
-        v = GenerateRandomIntConstant();
+        v = GenerateRandomIntConstant() + "U";
         break;
       case eSimpleType::eUShort:
-        v = GenerateRandomShortConstant();
+        v = GenerateRandomShortConstant() + "U";
         break;
       case eSimpleType::eULong:
         v = GenerateRandomLongConstant();
+        v.insert(v.size() - 1, "U");
         break;
       case eSimpleType::eULongLong:
         v = GenerateRandomLongLongConstant();

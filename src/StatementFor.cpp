@@ -78,7 +78,10 @@ static void make_random_loop_control(int &init, int &limit, int &incr,
   test_op = t_ops[pure_rnd_upto(sizeof(t_ops) / sizeof(*t_ops))];
   ERROR_RETURN();
 
-  if (pure_rnd_flipcoin(50)) {
+  // Compound loop updates can select a narrower unsigned safe-math wrapper
+  // than the induction variable, wrap, and make an otherwise bounded loop
+  // infinite. Use native ++/-- updates for DOS test termination.
+  if (pure_rnd_flipcoin(0)) {
     ERROR_RETURN();
     // Do `+=' or `-=' by an increment between 0 and 9 inclusive.
     // make sure the limit can be reached without wrap-around
